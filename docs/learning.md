@@ -25,3 +25,26 @@ Open `src/finance.js`. A pure function takes inputs and returns outputs without 
 ## 5. Your first contribution
 
 Add a test for a holding with a 20% loss. Then propose one financial metric to improve the rubric (e.g., net debt/EBITDA or cash conversion) and write a precise definition, data source and missing-data policy before changing the code.
+
+
+# Learning session 2 — Market-data widgets and source boundaries
+
+## 1. The quote snapshot
+
+The Markets page now includes a TradingView Market Data / Market Quotes embed configured for the seven model holdings plus SPY. It presents the latest available price and daily change alongside session reference values (open, high, low and previous close). The widget is a third-party iframe, not a quote API.
+
+## 2. Why the page does not calculate P&L from the widget
+
+The quote data is rendered in a cross-origin iframe. The browser's same-origin security rules prevent Gearhart Terminal JavaScript from reading the iframe's internal DOM. This is an important boundary: the terminal does not scrape or silently repurpose the displayed quotes. Portfolio marks remain explicit user-entered inputs until we integrate a data provider that permits programmatic use.
+
+## 3. Delayed versus real-time data
+
+TradingView's available data level can vary by exchange and entitlement. A chart appearing on screen does not prove that the quote is exchange-real-time. Before using a quote for a decision, inspect the market-session indicator and any delay / timestamp information the provider displays. After-hours and closed-market sessions should not be mistaken for active trading.
+
+## 4. What we have not added yet
+
+The quote widget does not provide a programmatic feed, a reliable portfolio-level daily P&L calculation, or a verified volume field in this integration. Those require a licensed API or another provider endpoint with an appropriate redistribution and display license. We will not invent values or infer a quote timestamp from the page load time.
+
+## 5. Practice task
+
+Open the new Market snapshot and pick one symbol. Compare its displayed last price and daily change with the same symbol's chart. Note whether the regular session is open and record the timestamp / delay label shown by TradingView. Explain why the terminal's status text says “exchange delays may apply” instead of promising a real-time feed.

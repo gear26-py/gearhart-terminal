@@ -1,4 +1,4 @@
-# Gearhart Terminal · v0.1
+# Gearhart Terminal · v0.2.0
 
 A browser-based, open-source financial research prototype focused on AI infrastructure bottlenecks and fundamental investment analysis. No paid service or API key is required for this version. It is not an exchange or brokerage.
 
@@ -8,7 +8,7 @@ Open `index.html` in a modern desktop browser. The same file can be served on a 
 
 ## Modules
 
-- **Markets:** seven AI infrastructure stocks and SPY; date ranges, group filters, chart expansion, light/dark market theme. External TradingView widgets supply charts; their prices are not extracted or used by other modules.
+- **Markets:** seven AI infrastructure stocks and SPY; a TradingView market-quote table showing the latest available price, daily change, open, high, low and previous close; date ranges, group filters, chart expansion, and light/dark theme. Embedded prices remain inside TradingView frames: the app does not scrape them or use them to calculate portfolio P&L. Exchange delays and data entitlements may apply.
 - **Portfolio:** manually enter fractional shares, average cost, marked price and a shared snapshot date. Calculates market value, cost, unrealized P/L, return on cost and weights. Missing active marks suppress aggregate value and P/L. CSV export contains inputs, not market data. No historical or time-weighted returns yet.
 - **Valuation lab:** five-year constant-growth FCFF DCF, WACC/terminal growth sensitivity, equity bridge and per-share value. Default inputs are fictional teaching inputs, not a company valuation.
 - **Thesis monitor:** seven company theses, failure conditions, evidence notes and the existing 100-point quarterly scoring rubric. No ratings are supplied. Unknown inputs suppress the score rather than being imputed.
@@ -24,7 +24,7 @@ Requires Python 3 (standard library only) to rebuild and Node.js 20+ to run test
 
 ```sh
 python build.py
-node --test tests/finance.test.js
+node --test tests/*.test.js
 node --check src/app.js
 ```
 
@@ -36,10 +36,10 @@ Create a repository named `gearhart-terminal` on GitHub. Upload the contents of 
 
 ## Roadmap
 
-1. Verify chart embeds and mobile interactions in real browsers; isolate third-party chart code from any private portfolio storage.
-2. Add documented, licensed market-data and SEC EDGAR adapters, including timestamps, caching and rate limits.
+1. Verify chart and quote embeds on desktop and mobile; keep external widget data separate from private portfolio storage.
+2. Add a licensed first-party market-data adapter with documented quote timestamps, exchange delay labels, caching and rate limits; add SEC EDGAR fundamentals.
 3. Add historical portfolio/benchmark returns and financial statements; distinguish price and total returns.
 4. Add normalized valuation ratios, configurable fundamental ranking, point-in-time screening and risk analytics.
 5. Add macro indicators and AI value-chain mapping; validate with reproducible test cases and publish documentation.
 
-See `docs/learning.md` for the first learning session. The initial financial unit tests pass; live chart feeds, browser rendering and hosted deployment have not been verified in the build environment.
+See `docs/learning.md` for the first learning session. The financial calculation tests cover portfolio arithmetic, DCF assumptions and score validation. Market quotes and charts are external TradingView embeds; feed availability and exchange-level latency must be checked in the live browser.
