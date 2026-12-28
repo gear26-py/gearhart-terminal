@@ -1,0 +1,12 @@
+const test=require('node:test'),assert=require('node:assert/strict'),F=require('../src/finance.js');
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+test('portfolio fractional shares and P/L',()=>{const r=F.portfolio([{shares:2.5,basis:10,price:12},{shares:1,basis:20,price:15}]);near(r.cost,45);near(r.value,45);near(r.pnl,0);near(r.positions[0].weight,100*30/45);});
+test('missing price withholds total',()=>{const r=F.portfolio([{shares:1,basis:10,price:null},{shares:2,basis:3,price:4}]);assert.equal(r.value,null);assert.equal(r.pnl,null);assert.equal(r.unpriced,1);near(r.markedValue,8);});
+test('empty holdings and invalid inputs',()=>{assert.equal(F.portfolio([{shares:0,basis:0,price:null}]).value,0);assert.throws(()=>F.portfolio([{shares:-1,basis:1,price:1}]));});
+const a={fcf:100,growth:0,wacc:.1,terminal:0,cash:50,debt:100,shares:50,years:5};
+test('flat perpetuity DCF matches analytic value',()=>{const r=F.dcf(a);near(r.enterprise,1000);near(r.equity,950);near(r.perShare,19);});
+test('higher discount rate reduces valuation',()=>assert.ok(F.dcf({...a,wacc:.12}).perShare<F.dcf(a).perShare));
+test('invalid DCF assumptions rejected',()=>{assert.throws(()=>F.dcf({...a,terminal:.1}));assert.throws(()=>F.dcf({...a,shares:0}));assert.throws(()=>F.dcf({...a,fcf:NaN}));});
+test('weighted score neutral and exceptional',()=>{const w=[20,20,15,15,10,10,10];near(F.score(w.map(()=>3),w).score,60);near(F.score(w.map(()=>5),w).score,100);});
+test('missing ratings not imputed',()=>{const r=F.score([5,null],[20,80]);assert.equal(r.score,null);near(r.coverage,20);});
+test('invalid score rejected',()=>assert.throws(()=>F.score([6],[100])));

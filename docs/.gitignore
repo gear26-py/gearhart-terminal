@@ -1,0 +1,6 @@
+.env
+.env.*
+*.csv
+*.sqlite*
+__pycache__/
+node_modules/
