@@ -1,0 +1,35 @@
+name: Refresh SEC financial data
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * 1'
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-micron:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch and normalize SEC Company Facts
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python scripts/fetch_sec_facts.py --ticker MU --output data/financials/MU.json
+      - name: Commit refreshed dataset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/financials/MU.json
+          if git diff --cached --quiet; then
+            echo "No financial data changes detected."
+          else
+            git commit -m "Refresh Micron SEC financial data"
+            git push
+          fi
