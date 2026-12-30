@@ -1,18 +1,17 @@
-# Gearhart Terminal · v0.3.0
+# Gearhart Terminal · v0.1
 
 A browser-based, open-source financial research prototype focused on AI infrastructure bottlenecks and fundamental investment analysis. No paid service or API key is required for this version. It is not an exchange or brokerage.
 
 ## Run
 
-Open `index.html` in a modern desktop browser. The same file can be served on a static web host. The Financial Statements tab reads normalized JSON from `data/financials/`; it will show a clear not-yet-published message until the SEC workflow completes. TradingView widgets need internet access and may show delayed or unavailable quotes. The other modules run locally. No Python installation is needed to use the prebuilt app.
+Open `index.html` in a modern desktop browser. The same file can be served on a static web host. TradingView widgets need internet access and may show delayed or unavailable quotes. The other modules run locally. No Python installation is needed to use the prebuilt app.
 
 ## Modules
 
-- **Markets:** seven AI infrastructure stocks and SPY; a TradingView market-quote table showing the latest available price, daily change, open, high, low and previous close; date ranges, group filters, chart expansion, and light/dark theme. Embedded prices remain inside TradingView frames: the app does not scrape them or use them to calculate portfolio P&L. Exchange delays and data entitlements may apply.
+- **Markets:** seven AI infrastructure stocks and SPY; date ranges, group filters, chart expansion, light/dark market theme. External TradingView widgets supply charts; their prices are not extracted or used by other modules.
 - **Portfolio:** manually enter fractional shares, average cost, marked price and a shared snapshot date. Calculates market value, cost, unrealized P/L, return on cost and weights. Missing active marks suppress aggregate value and P/L. CSV export contains inputs, not market data. No historical or time-weighted returns yet.
 - **Valuation lab:** five-year constant-growth FCFF DCF, WACC/terminal growth sensitivity, equity bridge and per-share value. Default inputs are fictional teaching inputs, not a company valuation.
 - **Thesis monitor:** seven company theses, failure conditions, evidence notes and the existing 100-point quarterly scoring rubric. No ratings are supplied. Unknown inputs suppress the score rather than being imputed.
-- **Financial statements:** SEC Company Facts viewer for the Micron pilot; populated when the SEC refresh workflow has run successfully. It shows annual and reported-quarter flows plus the latest balance sheet. Missing tags stay blank.
 - **Methodology:** financial formulas, limitations and primary research links.
 
 ## Privacy and data
@@ -25,15 +24,11 @@ Requires Python 3 (standard library only) to rebuild and Node.js 20+ to run test
 
 ```sh
 python build.py
-python -m unittest discover -s tests -p 'test_*.py' -v
-node --test tests/*.test.js
+node --test tests/finance.test.js
 node --check src/app.js
-node --check src/financials.js
 ```
 
-`scripts/fetch_sec_facts.py` downloads SEC Company Facts on the server side and normalizes Micron data to `data/financials/MU.json`. The SEC API requires a descriptive User-Agent with a contact email and does not support browser CORS. Add a repository Actions secret named `SEC_USER_AGENT` (format: `Gearhart Terminal contact: your-email@example.com`), then run Actions → Refresh SEC financial data → Run workflow. A weekly refresh is also scheduled. Do not commit a personal email into the source code.
-
-`src/financials.js` displays the generated static JSON in the Financial Statements tab. `src/market-template.html` contains the original market dashboard. `src/panels.html` and `src/panels.css` define the new modules. `src/finance.js` is the pure calculation layer, and `src/app.js` handles the UI and local persistence. `build.py` combines them into `index.html` for portable use. GitHub Actions configuration is included for future commits.
+`src/market-template.html` contains the original market dashboard. `src/panels.html` and `src/panels.css` define the new modules. `src/finance.js` is the pure calculation layer, and `src/app.js` handles the UI and local persistence. `build.py` combines them into `index.html` for portable use. GitHub Actions configuration is included for future commits.
 
 ## Publish when ready
 
@@ -41,10 +36,10 @@ Create a repository named `gearhart-terminal` on GitHub. Upload the contents of 
 
 ## Roadmap
 
-1. Verify chart and quote embeds on desktop and mobile; keep external widget data separate from private portfolio storage.
-2. Add a licensed first-party market-data adapter with documented quote timestamps, exchange delay labels, caching and rate limits; add SEC EDGAR fundamentals.
-3. Expand SEC Company Facts integration from Micron to the remaining six portfolio companies; distinguish price and total returns.
+1. Verify chart embeds and mobile interactions in real browsers; isolate third-party chart code from any private portfolio storage.
+2. Add documented, licensed market-data and SEC EDGAR adapters, including timestamps, caching and rate limits.
+3. Add historical portfolio/benchmark returns and financial statements; distinguish price and total returns.
 4. Add normalized valuation ratios, configurable fundamental ranking, point-in-time screening and risk analytics.
 5. Add macro indicators and AI value-chain mapping; validate with reproducible test cases and publish documentation.
 
-See `docs/learning.md` for the first learning session. The financial calculation tests cover portfolio arithmetic, DCF assumptions and score validation. Market quotes and charts are external TradingView embeds; feed availability and exchange-level latency must be checked in the live browser.
+See `docs/learning.md` for the first learning session. The initial financial unit tests pass; live chart feeds, browser rendering and hosted deployment have not been verified in the build environment.
